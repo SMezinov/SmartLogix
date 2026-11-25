@@ -1,0 +1,7 @@
+# Minimal dependencies for the starter API and test
+fastapi
+uvicorn
+pytest
+httpx
+
+# MariaDB driver and environment loader will be added with the database layer.
