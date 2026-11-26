@@ -5,3 +5,6 @@ pytest
 httpx
 
 # MariaDB driver and environment loader will be added with the database layer.
+
+python-dotenv
+mariadb
