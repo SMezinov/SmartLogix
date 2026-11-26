@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="{{ url_for('static', path='/css/styles.css') }}"
+          type="text/css" rel="stylesheet">
+    {% from 'macros.html' import load_header, load_footer %}
+    <title>SmartLogix - Products</title>
+</head>
+<body>
+    {{ load_header(current_user, csrf_token) }}
+
+    <main>
+        {% if message %}
+            <p class="success" role="status">{{ message }}</p>
+        {% endif %}
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <h1>Products</h1>
+        <p class="page-description">Product codes, descriptions and low-stock thresholds.</p>
+
+        {% if current_user and current_user.role == 'admin' %}
+            <p><a href="/products/new" class="button-link">Add Product</a></p>
+        {% endif %}
+
+        <div class="table-container" role="region" aria-label="Product catalogue" tabindex="0">
+            <table>
+                <caption>Product catalogue</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">SKU</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Low-stock threshold</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td>{{ product.sku }}</td>
+                            <td><a href="/products/{{ product.id }}">{{ product.name }}</a></td>
+                            <td>{{ product.description or '-' }}</td>
+                            <td>{{ product.low_stock_threshold }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4">No products found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    {{ load_footer() }}
+</body>
+</html>

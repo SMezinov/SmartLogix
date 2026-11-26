@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="{{ url_for('static', path='/css/styles.css') }}"
+          type="text/css" rel="stylesheet">
+    {% from 'macros.html' import load_header, load_footer %}
+    <title>SmartLogix - Product Form</title>
+</head>
+<body>
+    {{ load_header(current_user, csrf_token) }}
+
+    <main>
+        <h1>{{ 'Edit Product' if product else 'Add Product' }}</h1>
+
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        {% if current_user and current_user.role == 'admin' %}
+            <form action="{{ action }}" method="post" class="grid-form-container">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="grid-container-lr">
+                    {% if product %}
+                        <p>SKU: {{ product.sku }} (cannot be changed)</p>
+                    {% else %}
+                        <fieldset>
+                            <label for="sku">SKU</label>
+                            <input id="sku" name="sku" type="text" value="{{ sku }}" required>
+                        </fieldset>
+                    {% endif %}
+                    <fieldset>
+                        <label for="name">Name</label>
+                        <input id="name" name="name" type="text" value="{{ name }}" required>
+                    </fieldset>
+                    <fieldset>
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" rows="4">{{ description }}</textarea>
+                    </fieldset>
+                    <fieldset>
+                        <label for="low_stock_threshold">Low-stock threshold</label>
+                        <input id="low_stock_threshold" name="low_stock_threshold" type="number" value="{{ low_stock_threshold }}" min="0" step="1" required>
+                    </fieldset>
+                    <fieldset>
+                        <button type="submit">Save Product</button>
+                    </fieldset>
+                </div>
+            </form>
+        {% else %}
+            <p>Only an admin can add or edit products.</p>
+        {% endif %}
+
+        <p><a href="/products">Back to Products</a></p>
+    </main>
+
+    {{ load_footer() }}
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="{{ url_for('static', path='/css/styles.css') }}"
+          type="text/css" rel="stylesheet">
+    {% from 'macros.html' import load_header, load_footer %}
+    <title>SmartLogix - Movement History</title>
+</head>
+<body>
+    {{ load_header(current_user, csrf_token) }}
+
+    <main>
+        <h1>Movement History</h1>
+        <p class="page-description">Successful stock movements. Times are shown in Europe/Zurich.</p>
+
+        {% if message %}
+            <p class="success" role="status">{{ message }}</p>
+        {% endif %}
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form action="/movements" method="get" class="grid-form-container">
+            <input type="hidden" name="limit" value="{{ limit }}">
+            <div class="grid-container-lr">
+                <fieldset>
+                    <label for="sku">SKU</label>
+                    <input id="sku" name="sku" type="search" value="{{ sku }}">
+                </fieldset>
+                <fieldset>
+                    <label for="warehouse_id">Warehouse</label>
+                    <select id="warehouse_id" name="warehouse_id">
+                        <option value="">All warehouses</option>
+                        {% for warehouse in warehouses %}
+                            <option value="{{ warehouse.id }}"{% if warehouse_id == warehouse.id %} selected{% endif %}>{{ warehouse.name }}</option>
+                        {% endfor %}
+                    </select>
+                </fieldset>
+                <fieldset>
+                    <button type="submit">Filter</button>
+                </fieldset>
+            </div>
+        </form>
+
+        <div class="table-container" role="region" aria-label="Stock movements" tabindex="0">
+            <table>
+                <caption>Stock movements</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">SKU</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Source</th>
+                        <th scope="col">Destination</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Reason</th>
+                        <th scope="col">Reference</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movement in movements %}
+                        <tr>
+                            <td>{{ movement.id }}</td>
+                            <td>{{ movement.created_at }}</td>
+                            <td>{{ movement.sku }}</td>
+                            <td>{{ movement.type }}</td>
+                            <td>{{ movement.source_name or '-' }}</td>
+                            <td>{{ movement.destination_name or '-' }}</td>
+                            <td>{{ movement.quantity }}</td>
+                            <td>{{ movement.reason or '-' }}</td>
+                            <td>{{ movement.reference or '-' }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="9">No movements found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="main-nav" aria-label="Movement pages">
+            {% if offset > 0 %}
+                <a class="nav-item" href="/movements?{{ {'sku': sku, 'warehouse_id': warehouse_id or '', 'limit': limit, 'offset': offset - limit if offset >= limit else 0} | urlencode }}">Previous</a>
+            {% endif %}
+            {% if has_next %}
+                <a class="nav-item" href="/movements?{{ {'sku': sku, 'warehouse_id': warehouse_id or '', 'limit': limit, 'offset': offset + limit} | urlencode }}">Next</a>
+            {% endif %}
+        </nav>
+    </main>
+
+    {{ load_footer() }}
+</body>
+</html>

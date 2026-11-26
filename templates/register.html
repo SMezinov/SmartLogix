@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="{{ url_for('static', path='/css/styles.css') }}"
+          type="text/css" rel="stylesheet">
+    {% from 'macros.html' import load_header, load_footer, user_form %}
+    <title>SmartLogix - Register</title>
+</head>
+<body>
+    {{ load_header(current_user, csrf_token) }}
+
+    <main>
+        <h1>Register</h1>
+        <p class="page-description">Create a user account to work with demo stock.</p>
+
+        <div class="grid-form-container">
+            {{ user_form('/register', 'Register', error, csrf_token, username) }}
+        </div>
+        <p><a href="/login">Already have an account? Login</a></p>
+    </main>
+
+    {{ load_footer() }}
+</body>
+</html>

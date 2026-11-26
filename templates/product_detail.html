@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="{{ url_for('static', path='/css/styles.css') }}"
+          type="text/css" rel="stylesheet">
+    {% from 'macros.html' import load_header, load_footer %}
+    <title>SmartLogix - Product</title>
+</head>
+<body>
+    {{ load_header(current_user, csrf_token) }}
+
+    <main>
+        {% if message %}
+            <p class="success" role="status">{{ message }}</p>
+        {% endif %}
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <h1>{{ product.name }}</h1>
+        <p>SKU: {{ product.sku }}</p>
+        <p>{{ product.description or 'No description.' }}</p>
+        <p>Low-stock threshold: {{ product.low_stock_threshold }}</p>
+
+        {% if current_user and current_user.role == 'admin' %}
+            <p><a href="/products/{{ product.id }}/edit" class="button-link">Edit Product</a></p>
+        {% endif %}
+
+        <h2>Stock by warehouse</h2>
+        {% for position in stock %}
+            <section class="stock-item">
+                <h3>{{ position.warehouse_name }}</h3>
+                <p>Quantity: {{ position.quantity }}</p>
+                {% if position.quantity <= product.low_stock_threshold %}
+                    <p class="low-stock">Low stock</p>
+                {% endif %}
+            </section>
+        {% else %}
+            <p>No stock positions found.</p>
+        {% endfor %}
+
+        <p><a href="/products">Back to Products</a></p>
+    </main>
+
+    {{ load_footer() }}
+</body>
+</html>

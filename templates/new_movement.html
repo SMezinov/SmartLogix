@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="{{ url_for('static', path='/css/styles.css') }}"
+          type="text/css" rel="stylesheet">
+    {% from 'macros.html' import load_header, load_footer %}
+    <title>SmartLogix - New Movement</title>
+</head>
+<body>
+    {{ load_header(current_user, csrf_token) }}
+
+    <main>
+        <h1>New Movement</h1>
+        <p class="page-description">Receive, issue or transfer one product.</p>
+
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        {% if current_user %}
+            <p>Receipt: select a destination only. Issue: select a source only.</p>
+            <p>Transfer: select two different warehouses. Quantity must be a positive whole number.</p>
+
+            <form action="/movements" method="post" class="grid-form-container">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="request_key" value="{{ request_key }}">
+                <div class="grid-container-lr">
+                    <fieldset>
+                        <label for="type">Movement type</label>
+                        <select id="type" name="type" required>
+                            {% for movement_type in ['RECEIPT', 'ISSUE', 'TRANSFER'] %}
+                                <option value="{{ movement_type }}"{% if type == movement_type %} selected{% endif %}>{{ movement_type }}</option>
+                            {% endfor %}
+                        </select>
+                    </fieldset>
+                    <fieldset>
+                        <label for="product_id">Product</label>
+                        <select id="product_id" name="product_id" required>
+                            <option value="">Select a product</option>
+                            {% for product in products %}
+                                <option value="{{ product.id }}"{% if product_id == product.id %} selected{% endif %}>{{ product.sku }} - {{ product.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </fieldset>
+                    <fieldset>
+                        <label for="source_id">Source warehouse</label>
+                        <select id="source_id" name="source_id">
+                            <option value="">None (receipt)</option>
+                            {% for warehouse in warehouses %}
+                                <option value="{{ warehouse.id }}"{% if source_id == warehouse.id %} selected{% endif %}>{{ warehouse.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </fieldset>
+                    <fieldset>
+                        <label for="destination_id">Destination warehouse</label>
+                        <select id="destination_id" name="destination_id">
+                            <option value="">None (issue)</option>
+                            {% for warehouse in warehouses %}
+                                <option value="{{ warehouse.id }}"{% if destination_id == warehouse.id %} selected{% endif %}>{{ warehouse.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </fieldset>
+                    <fieldset>
+                        <label for="quantity">Quantity</label>
+                        <input id="quantity" name="quantity" type="number" value="{{ quantity }}" min="1" step="1" required>
+                    </fieldset>
+                    <fieldset>
+                        <label for="reason">Reason</label>
+                        <input id="reason" name="reason" type="text" value="{{ reason }}">
+                    </fieldset>
+                    <fieldset>
+                        <label for="reference">Reference</label>
+                        <input id="reference" name="reference" type="text" value="{{ reference }}">
+                    </fieldset>
+                    <fieldset>
+                        <button type="submit">Save Movement</button>
+                    </fieldset>
+                </div>
+            </form>
+        {% else %}
+            <p><a href="/login">Login</a> to record a movement.</p>
+        {% endif %}
+    </main>
+
+    {{ load_footer() }}
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% macro load_header(user=None, csrf_token=None) %}
+    <header>
+        <h2>SmartLogix</h2>
+        <p class="header-description">Warehouse stock and movement history.</p>
+
+        <nav class="main-nav" aria-label="Main navigation">
+            <a href="/" class="nav-item">Dashboard</a>
+            <a href="/products" class="nav-item">Products</a>
+            <a href="/movements" class="nav-item">Movement History</a>
+            {% if user %}
+                <a href="/movements/new" class="nav-item">New Movement</a>
+                {% if user.role == 'admin' %}
+                    <a href="/admin/users" class="nav-item">Admin Panel</a>
+                {% endif %}
+                <form action="/logout" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="nav-item" type="submit">Logout</button>
+                </form>
+            {% else %}
+                <a href="/login" class="nav-item">Login</a>
+                <a href="/register" class="nav-item">Register</a>
+            {% endif %}
+        </nav>
+
+        {% if user %}
+            <p class="user-greeting">Hello {{ user.username }}</p>
+        {% endif %}
+    </header>
+{% endmacro %}
+
+
+{% macro load_footer() %}
+    <footer>
+        <p>SmartLogix</p>
+        <p>Demo warehouse application. All data is synthetic.</p>
+    </footer>
+{% endmacro %}
+
+
+{% macro user_form(action, button_text, error=None, csrf_token=None, username='') %}
+    {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form action="{{ action }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="grid-container-lr">
+            <fieldset>
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text"
+                       value="{{ username }}" autocomplete="username"
+                       minlength="2" maxlength="16" required>
+            </fieldset>
+            <fieldset>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password"
+                       autocomplete="{{ 'new-password' if action == '/register' else 'current-password' }}"
+                       minlength="8" maxlength="128" required>
+            </fieldset>
+            <fieldset>
+                <button type="submit">{{ button_text }}</button>
+            </fieldset>
+        </div>
+    </form>
+{% endmacro %}

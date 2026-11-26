@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="{{ url_for('static', path='/css/styles.css') }}"
+          type="text/css" rel="stylesheet">
+    {% from 'macros.html' import load_header, load_footer %}
+    <title>SmartLogix - Admin Panel</title>
+</head>
+<body>
+    {{ load_header(current_user, csrf_token) }}
+
+    <main>
+        <h1>Admin Panel</h1>
+        <p class="page-description">Activate or deactivate regular users.</p>
+
+        {% if message %}
+            <p class="success" role="status">{{ message }}</p>
+        {% endif %}
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        {% if current_user and current_user.role == 'admin' %}
+            <form action="/admin/users" method="get" class="grid-form-container">
+                <input type="hidden" name="limit" value="{{ limit }}">
+                <div class="grid-container-lr">
+                    <fieldset>
+                        <label for="search">Search users</label>
+                        <input id="search" name="search" type="search" value="{{ search }}">
+                    </fieldset>
+                    <fieldset>
+                        <button type="submit">Search</button>
+                    </fieldset>
+                </div>
+            </form>
+
+            <div class="table-container" role="region" aria-label="User accounts" tabindex="0">
+                <table>
+                    <caption>User accounts</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Username</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.username }}</td>
+                                <td>{{ user.role }}</td>
+                                <td>{{ 'Active' if user.is_active else 'Inactive' }}</td>
+                                <td>
+                                    {% if user.role == 'user' and user.id != current_user.id %}
+                                        <form action="/admin/users/{{ user.id }}/status" method="post">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <input type="hidden" name="is_active" value="{{ 'false' if user.is_active else 'true' }}">
+                                            <button type="submit">{{ 'Deactivate' if user.is_active else 'Activate' }} {{ user.username }}</button>
+                                        </form>
+                                    {% else %}
+                                        No changes allowed
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5">No users found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <nav class="main-nav" aria-label="User pages">
+                {% if offset > 0 %}
+                    <a class="nav-item" href="/admin/users?{{ {'search': search, 'limit': limit, 'offset': offset - limit if offset >= limit else 0} | urlencode }}">Previous</a>
+                {% endif %}
+                {% if has_next %}
+                    <a class="nav-item" href="/admin/users?{{ {'search': search, 'limit': limit, 'offset': offset + limit} | urlencode }}">Next</a>
+                {% endif %}
+            </nav>
+        {% else %}
+            <p>Only an admin can manage users.</p>
+        {% endif %}
+    </main>
+
+    {{ load_footer() }}
+</body>
+</html>
