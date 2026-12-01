@@ -4,7 +4,8 @@ START TRANSACTION;
 
 INSERT INTO roles (role_id, role_name) VALUES
     (1, 'admin'),
-    (2, 'user');
+    (2, 'user'),
+    (3, 'owner');
 
 INSERT INTO warehouses (warehouse_id, name, code, location) VALUES
     (1, 'Main Warehouse', 'MAIN', 'Main storage area'),
