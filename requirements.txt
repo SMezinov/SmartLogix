@@ -1,11 +1,13 @@
-# Minimal dependencies for the starter API and test
 fastapi
-pydantic
+pydantic[email]
 uvicorn
 pytest
 httpx
 
-# MariaDB driver and environment loader will be added with the database layer.
-
 python-dotenv
 mariadb
+pwdlib[argon2]
+jinja2
+python-multipart
+itsdangerous
+starlette

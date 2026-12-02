@@ -59,6 +59,20 @@ CREATE TABLE users (
 );
 
 
+CREATE TABLE user_sessions (
+    token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    user_id INT NOT NULL,
+    expires_at DATETIME NOT NULL,
+
+    PRIMARY KEY (token_hash),
+    INDEX idx_sessions_user_expiry (user_id, expires_at),
+
+    CONSTRAINT fk_sessions_user
+        FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+
 CREATE TABLE inventory (
     warehouse_id INT NOT NULL,
     product_id INT NOT NULL,

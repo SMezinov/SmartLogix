@@ -22,7 +22,7 @@
             <p class="error" role="alert">{{ error }}</p>
         {% endif %}
 
-        {% if current_user and current_user.role == 'admin' %}
+        {% if current_user.is_admin() %}
             <form action="/admin/users" method="get" class="grid-form-container">
                 <input type="hidden" name="limit" value="{{ limit }}">
                 <div class="grid-container-lr">
@@ -51,16 +51,16 @@
                     <tbody>
                         {% for user in users %}
                             <tr>
-                                <td>{{ user.id }}</td>
+                                <td>{{ user.user_id }}</td>
                                 <td>{{ user.username }}</td>
-                                <td>{{ user.role }}</td>
-                                <td>{{ 'Active' if user.is_active else 'Inactive' }}</td>
+                                <td>{{ user.role_name }}</td>
+                                <td>{{ 'Inactive' if user.is_blocked else 'Active' }}</td>
                                 <td>
-                                    {% if user.role == 'user' and user.id != current_user.id %}
-                                        <form action="/admin/users/{{ user.id }}/status" method="post">
+                                    {% if user.role_name == 'user' %}
+                                        <form action="/admin/users/{{ user.user_id }}/status" method="post">
                                             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                            <input type="hidden" name="is_active" value="{{ 'false' if user.is_active else 'true' }}">
-                                            <button type="submit">{{ 'Deactivate' if user.is_active else 'Activate' }} {{ user.username }}</button>
+                                            <input type="hidden" name="is_active" value="{{ 'true' if user.is_blocked else 'false' }}">
+                                            <button type="submit">{{ 'Activate' if user.is_blocked else 'Deactivate' }} {{ user.username }}</button>
                                         </form>
                                     {% else %}
                                         No changes allowed

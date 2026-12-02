@@ -9,7 +9,7 @@
             <a href="/movements" class="nav-item">Movement History</a>
             {% if user %}
                 <a href="/movements/new" class="nav-item">New Movement</a>
-                {% if user.role == 'admin' %}
+                {% if user.is_admin() %}
                     <a href="/admin/users" class="nav-item">Admin Panel</a>
                 {% endif %}
                 <form action="/logout" method="post">
@@ -37,7 +37,7 @@
 {% endmacro %}
 
 
-{% macro user_form(action, button_text, error=None, csrf_token=None, username='') %}
+{% macro user_form(action, button_text, error=None, csrf_token=None, username='', first_name='', last_name='', email='') %}
     {% if error %}
         <p class="error" role="alert">{{ error }}</p>
     {% endif %}
@@ -45,17 +45,34 @@
     <form action="{{ action }}" method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <div class="grid-container-lr">
+            {% if action == '/register' %}
+                <fieldset>
+                    <label for="first_name">First name</label>
+                    <input id="first_name" name="first_name" type="text"
+                           value="{{ first_name }}" autocomplete="given-name" maxlength="100" required>
+                </fieldset>
+                <fieldset>
+                    <label for="last_name">Last name</label>
+                    <input id="last_name" name="last_name" type="text"
+                           value="{{ last_name }}" autocomplete="family-name" maxlength="100" required>
+                </fieldset>
+                <fieldset>
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email"
+                           value="{{ email }}" autocomplete="email" maxlength="255" required>
+                </fieldset>
+            {% endif %}
             <fieldset>
                 <label for="username">Username</label>
                 <input id="username" name="username" type="text"
                        value="{{ username }}" autocomplete="username"
-                       minlength="2" maxlength="16" required>
+                       minlength="2" maxlength="30" required>
             </fieldset>
             <fieldset>
                 <label for="password">Password</label>
                 <input id="password" name="password" type="password"
                        autocomplete="{{ 'new-password' if action == '/register' else 'current-password' }}"
-                       minlength="8" maxlength="128" required>
+                       minlength="{{ 8 if action == '/register' else 1 }}" maxlength="128" required>
             </fieldset>
             <fieldset>
                 <button type="submit">{{ button_text }}</button>

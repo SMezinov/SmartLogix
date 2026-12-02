@@ -21,43 +21,45 @@
 
         <h1>Warehouse Stock</h1>
         <p class="page-description">Recorded quantities in Main Warehouse and Packaging Warehouse.</p>
-        <p>Low stock means the quantity is at or below the product threshold.</p>
+        {% if stock is defined %}
+            <p>Low stock means the quantity is at or below the product threshold.</p>
 
-        <div class="table-container" role="region" aria-label="Current stock by product and warehouse" tabindex="0">
-            <table>
-                <caption>Current stock by product and warehouse</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">SKU</th>
-                        <th scope="col">Product</th>
-                        <th scope="col">Warehouse</th>
-                        <th scope="col">Quantity</th>
-                        <th scope="col">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for position in stock %}
+            <div class="table-container" role="region" aria-label="Current stock by product and warehouse" tabindex="0">
+                <table>
+                    <caption>Current stock by product and warehouse</caption>
+                    <thead>
                         <tr>
-                            <td>{{ position.sku }}</td>
-                            <td><a href="/products/{{ position.product_id }}">{{ position.product_name }}</a></td>
-                            <td>{{ position.warehouse_name }}</td>
-                            <td>{{ position.quantity }}</td>
-                            <td>
-                                {% if position.quantity <= position.low_stock_threshold %}
-                                    <span class="low-stock">Low stock</span>
-                                {% else %}
-                                    In stock
-                                {% endif %}
-                            </td>
+                            <th scope="col">SKU</th>
+                            <th scope="col">Product</th>
+                            <th scope="col">Warehouse</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Status</th>
                         </tr>
-                    {% else %}
-                        <tr>
-                            <td colspan="5">No stock positions found.</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        {% for position in stock %}
+                            <tr>
+                                <td>{{ position.sku }}</td>
+                                <td><a href="/products/{{ position.product_id }}">{{ position.product_name }}</a></td>
+                                <td>{{ position.warehouse_name }}</td>
+                                <td>{{ position.quantity }}</td>
+                                <td>
+                                    {% if position.quantity <= position.low_stock_threshold %}
+                                        <span class="low-stock">Low stock</span>
+                                    {% else %}
+                                        In stock
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5">No stock positions found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
     </main>
 
     {{ load_footer() }}

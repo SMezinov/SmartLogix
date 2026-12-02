@@ -16,7 +16,7 @@
         <p class="page-description">Create a user account to work with demo stock.</p>
 
         <div class="grid-form-container">
-            {{ user_form('/register', 'Register', error, csrf_token, username) }}
+            {{ user_form('/register', 'Register', error, csrf_token, username, first_name, last_name, email) }}
         </div>
         <p><a href="/login">Already have an account? Login</a></p>
     </main>

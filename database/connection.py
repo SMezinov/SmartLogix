@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from mariadb import connect
 from mariadb.connections import Connection
 from os import environ
@@ -15,27 +16,28 @@ def _get_connection() -> Connection:
     )
 
 
-def read_query(sql: str, sql_params=()) -> list[tuple]:
-    with _get_connection() as conn:
-        cursor = conn.cursor()
-        cursor.execute(sql, sql_params)
-
-        return list(cursor)
-
-
-def insert_query(sql: str, sql_params=()) -> int:
-    with _get_connection() as conn:
-        cursor = conn.cursor()
-        cursor.execute(sql, sql_params)
-        conn.commit()
-
-        return cursor.lastrowid
+def read_query(sql: str, sql_params=(), *, connection: Connection | None = None) -> list[tuple]:
+    with (_get_connection() if connection is None else nullcontext(connection)) as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(sql, sql_params)
+            return list(cursor)
 
 
-def update_query(sql: str, sql_params=()) -> int:
-    with _get_connection() as conn:
-        cursor = conn.cursor()
-        cursor.execute(sql, sql_params)
-        conn.commit()
+def insert_query(sql: str, sql_params=(), *, connection: Connection | None = None) -> int:
+    with (_get_connection() if connection is None else nullcontext(connection)) as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(sql, sql_params)
+            if connection is None:
+                conn.commit()
 
-        return cursor.rowcount
+            return cursor.lastrowid
+
+
+def update_query(sql: str, sql_params=(), *, connection: Connection | None = None) -> int:
+    with (_get_connection() if connection is None else nullcontext(connection)) as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(sql, sql_params)
+            if connection is None:
+                conn.commit()
+
+            return cursor.rowcount

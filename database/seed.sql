@@ -21,7 +21,7 @@ INSERT INTO products (product_id, sku, name, description) VALUES
 INSERT INTO users
     (user_id, first_name, last_name, email, username, password_hash, role_id, warehouse_id)
 VALUES
-    (1, 'Demo', 'Admin', 'admin@example.com', 'admin', '$argon2id$v=19$m=65536,t=3,p=4$ZWTHJA8saEVtStlty2OTXg$8sQqD8/tMC3Xnu6pXsYeTIJZOAfgbxYcnj1F4G248ps', 1, NULL),
+    (1, 'Demo', 'Owner', 'admin@example.com', 'admin', '$argon2id$v=19$m=65536,t=3,p=4$ZWTHJA8saEVtStlty2OTXg$8sQqD8/tMC3Xnu6pXsYeTIJZOAfgbxYcnj1F4G248ps', 3, NULL),
     (2, 'Alex', 'Main', 'main@example.com', 'main_operator', '$argon2id$v=19$m=65536,t=3,p=4$iaKX8en5S61Z3VY7znPNCg$Ov6zkEHE5dWOkS+6r7wRZCpA4aOLO/ozr2k//ZIxOqE', 2, 1),
     (3, 'Mira', 'Packaging', 'pack@example.com', 'pack_operator', '$argon2id$v=19$m=65536,t=3,p=4$Q0kAq4zy50yH9e9iQKjaNg$syJDaaCwjumQbpI3AWxvDqYxJcguc/ZSDfhweFpxu+c', 2, 2);
 
