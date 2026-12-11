@@ -6,9 +6,11 @@ I am building this project to practise Python backend development using a workfl
 
 ## Current status
 
-The project is at the initial setup stage. `main.py` creates the FastAPI application, and the folders for models, routers, services, database access, and tests are in place.
+- The public [product catalogue](http://127.0.0.1:8000/products) lists active products by SKU.
+- The Web and API support registration, login, and logout. Admins and owners can search for regular users and activate or deactivate their accounts.
+- MariaDB stores the project data and server-side sessions. The schema and demo seed are available under `database/`.
 
-Inventory endpoints, database connectivity, authentication, the web interface, health checks, and tests are not implemented yet. The features below describe the planned MVP.
+Product details and editing, stock balances on the dashboard, movement operations, and health checks are planned.
 
 ## The problem
 
@@ -23,7 +25,7 @@ SmartLogix will keep stock balances and movement history together. It will rejec
 - Whole-number quantities: stock can be zero, but movement quantities must be positive.
 - Receive, issue, and transfer one product per operation.
 - Stock balances, a low-stock indicator, and movement history with filters and pagination.
-- Registration, login, logout, and two roles: `user` and `admin`.
+- Registration, login, logout, and three roles: `user`, `admin`, and `owner`.
 - A simple web interface using Jinja2 and HTML/CSS.
 - A REST API using the same business logic as the web interface.
 - Tests, Docker Compose, GitHub Actions checks, and a public HTTPS demo.
@@ -40,7 +42,7 @@ Orders, reservations, batches, forecasting, and AI features are outside the firs
 | Activate or deactivate regular users | No | Yes |
 | Directly edit stock balances or delete movements | No | No |
 
-Registration will always create a regular user. The first admin will be created separately, not through public registration. The public demo will contain shared, synthetic data only.
+Registration creates a regular user. The owner can also manage regular user accounts. Privileged accounts are set up separately. The public demo will contain shared, synthetic data only.
 
 ### Core business rules
 
@@ -71,16 +73,14 @@ The scenario adds three successful movements. The rejected operation adds none. 
 | Area | Technology |
 | --- | --- |
 | Backend | Python, FastAPI, Pydantic |
-| Database | MariaDB, SQLAlchemy Core and PyMySQL |
-| Schema changes | Alembic |
+| Database | MariaDB with direct, parameterized SQL through the `mariadb` Python driver |
+| Database setup | SQL schema and demo seed scripts |
 | Web interface | Jinja2, HTML/CSS |
-| Authentication | Server-side sessions, password hashing, admin/user checks |
+| Authentication | Server-side sessions, Argon2 password hashing, role checks, and CSRF protection for Web forms |
 | Testing | pytest and HTTPX/TestClient |
 | Code checks | Ruff |
 | Deployment | Docker Compose, Caddy, Linux VM |
 | CI | GitHub Actions |
-
-Only the initial API and test dependencies are currently listed in `requirements.txt`. Other dependencies will be added when their features are implemented.
 
 Docker, CI, and cloud deployment are planned parts of the MVP. Deployment will initially be manual after the checks pass. AWS Lightsail is the planned host, with Hetzner as an alternative.
 
@@ -90,15 +90,13 @@ Docker, CI, and cloud deployment are planned parts of the MVP. Deployment will i
 | --- | --- |
 | `main.py` | FastAPI application |
 | `models/` | Data models and validation |
-| `routers/` | API routes; web routes will be added later |
+| `routers/` | API and Web routes |
 | `services/` | Business operations |
 | `database/` | Database access |
-| `tests/` | Automated tests to be added |
+| `tests/` | Auth validation and product catalogue checks |
 | `docs/` | Public project documentation |
-| `.env.example` | Planned database configuration |
+| `.env.example` | Database and session settings |
 | `requirements.txt` | Current dependencies |
-
-The Python packages currently contain only empty `__init__.py` files. The structure will grow as functionality is added. Templates, static files, and migrations will be added at the relevant development step.
 
 ## Run locally
 
@@ -128,27 +126,34 @@ Run these commands from the project root, where `main.py` and `requirements.txt`
    python -m pip install -r requirements.txt
    ```
 
-4. Start the application:
+4. Start MariaDB. On a fresh local instance, run `database/schema.sql` and then `database/seed.sql` with an account that can create the database and tables. For example, from the project root in the MariaDB client:
+
+   ```sql
+   SOURCE database/schema.sql
+   SOURCE database/seed.sql
+   ```
+
+   The seed adds the role rows used by registration and demo data. To work with a blank catalogue and still register users, install the role rows from the seed. An existing database needs the current schema, including `user_sessions`.
+
+5. Copy `.env.example` to `.env`. Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` for your MariaDB instance. Use an account with read and write access to the project tables. Set `SESSION_SECRET` to a private random value. For local HTTP, set `COOKIE_SECURE=false`. Use `COOKIE_SECURE=true` over HTTPS.
+
+6. Start the application:
 
    ```bash
    python -m uvicorn main:app --reload
    ```
 
-5. Open [Swagger UI](http://127.0.0.1:8000/docs).
-
-There are no business endpoints yet. The root URL and `/health` do not have routes at this stage.
-
-The values in `.env.example` are placeholders for the future database connection. The application does not load or use them yet. Real credentials must stay out of Git.
+7. Open the [home page](http://127.0.0.1:8000/), [catalogue](http://127.0.0.1:8000/products), or [Swagger UI](http://127.0.0.1:8000/docs).
 
 ## Tests
 
-The test folder is currently empty apart from `__init__.py`. Once tests are added, run them with:
+Run the tests from the project root:
 
 ```bash
 python -m pytest
 ```
 
-At this stage, pytest will have no tests to collect. Planned checks include validation, insufficient stock, transaction rollback, concurrent stock updates, duplicate requests, and access permissions.
+The tests cover auth request validation and OpenAPI models, product row mapping, and HTML rendering. Database calls are mocked.
 
 ## Development roadmap
 
@@ -159,7 +164,7 @@ At this stage, pytest will have no tests to collect. Planned checks include vali
 - [ ] Implement receive, issue, and atomic transfer operations.
 - [ ] Add stock queries, movement history, and duplicate-request protection.
 - [ ] Expose the operations through the REST API.
-- [ ] Add registration, login/logout, and admin/user permissions.
+- [x] Add registration, login/logout, and user management permissions.
 - [ ] Build the web interface.
 - [ ] Add CI checks and Docker Compose.
 - [ ] Deploy the HTTPS demo and verify backup/restore.

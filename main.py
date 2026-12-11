@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from common.auth import COOKIE_SECURE
 from routers.api.user_routers import user_router
+from routers.web.web_product_routers import web_product_router
 from routers.web.web_user_routers import web_user_router
 
 load_dotenv()
@@ -17,6 +18,7 @@ app.mount('/static', StaticFiles(directory='static'), name='static')
 
 app.include_router(user_router)
 app.include_router(web_user_router)
+app.include_router(web_product_router)
 
 
 

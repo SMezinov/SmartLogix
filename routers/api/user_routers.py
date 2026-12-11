@@ -1,15 +1,38 @@
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
 from fastapi.security import HTTPAuthorizationCredentials
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from common.auth import bearer_scheme, get_current_admin, limit_auth_requests
 from models.user import BlockUpdate, LoginData, User, UserCreate, UserProfile
 from services.auth_service import create_token, delete_token
 from services.users_service import admin_search_users, admin_set_blocked, login, register
 
 
+class AuthInputRoute(APIRoute):
+    def get_route_handler(self):
+        route_handler = super().get_route_handler()
+
+        async def handle_request(request: Request) -> Response:
+            try:
+                return await route_handler(request)
+            except (RequestValidationError, StarletteHTTPException) as error:
+                if isinstance(error, StarletteHTTPException):
+                    if error.status_code != 400 or not isinstance(error.__cause__, UnicodeDecodeError):
+                        raise
+
+                detail = [{'loc': ['body'], 'msg': 'Invalid request body', 'type': 'value_error'}]
+                return JSONResponse(status_code=422, content={'detail': detail})
+
+        return handle_request
+
+
 user_router = APIRouter(tags=['Users'])
+auth_input_router = APIRouter(route_class=AuthInputRoute)
 
 
-@user_router.post('/auth/register', status_code=201, dependencies=[Depends(limit_auth_requests)])
+@auth_input_router.post('/auth/register', status_code=201, dependencies=[Depends(limit_auth_requests)])
 def register_user(new_user: UserCreate) -> dict:
     new_user_id = register(new_user)
 
@@ -19,7 +42,7 @@ def register_user(new_user: UserCreate) -> dict:
     return {'user_id': new_user_id}
 
 
-@user_router.post('/auth/login', dependencies=[Depends(limit_auth_requests)])
+@auth_input_router.post('/auth/login', dependencies=[Depends(limit_auth_requests)])
 def login_user(data: LoginData, response: Response,
                credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)) -> dict:
     user = login(data)
@@ -35,6 +58,9 @@ def login_user(data: LoginData, response: Response,
 
     response.headers['Cache-Control'] = 'no-store'
     return {'access_token': token, 'token_type': 'bearer'}
+
+
+user_router.include_router(auth_input_router)
 
 
 @user_router.post('/auth/logout', status_code=204)
